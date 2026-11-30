@@ -10,3 +10,6 @@ api-key.txt.tmp-*
 # Local launcher/runtime artifacts, if paths are overridden into this folder.
 *.pid
 *.log
+
+# The agent worktrees of Claude Code
+.claude/worktrees/
