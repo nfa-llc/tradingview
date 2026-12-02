@@ -37,8 +37,14 @@
         s_oi:    { label: "Classic OI Profile",      source: "oi",      aggregations: ["zero", "one", "full"], idx: 2, priorIdx: null, priorLabels: [], def: { show: true, agg: "zero", align: "right", originPct: 8,  widthPx: 120, thickness: 2, verticalOffsetPx: 0, filterTop: 0, filterBottom: 0, posColor: "#37B24D", negColor: "#E64980", priors: false, priorSize: 3, priorColors: PRIOR5C.slice() } },
         s_gex:   { label: "State GEX Profile",       source: "s_gex",   aggregations: ["zero", "one", "full"], idx: 1, priorIdx: 3, priorLabels: PRIOR5, def: { show: true, agg: "zero", align: "left",  originPct: 78, widthPx: 120, thickness: 2, verticalOffsetPx: 0, filterTop: 0, filterBottom: 0, posColor: "#2EA05A", negColor: "#C54A4A", priors: true,  priorSize: 3, priorColors: PRIOR5C.slice() } },
         s_gamma: { label: "State Gamma Profile",     source: "s_gamma", aggregations: ["zero", "one"],         idx: 3, priorIdx: 4, priorLabels: PRIOR3, def: { show: true, agg: "zero", align: "right", originPct: 90, widthPx: 120, thickness: 2, verticalOffsetPx: 0, filterTop: 0, filterBottom: 0, posColor: "#22D3EE", negColor: "#A855F7", priors: true,  priorSize: 3, priorColors: PRIOR3C.slice() } },
+        // State Delta, Vanna and Charm are hidden by default: no change and no request until the user shows them.
+        s_delta: { label: "State Delta Profile",     source: "s_delta", aggregations: ["zero", "one"],         idx: 3, priorIdx: 4, priorLabels: PRIOR3, def: { show: false, agg: "zero", align: "right", originPct: 30, widthPx: 120, thickness: 2, verticalOffsetPx: 0, filterTop: 0, filterBottom: 0, posColor: "#60A5FA", negColor: "#F97316", priors: true,  priorSize: 3, priorColors: PRIOR3C.slice() } },
+        s_vanna: { label: "State Vanna Profile",     source: "s_vanna", aggregations: ["zero", "one"],         idx: 3, priorIdx: 4, priorLabels: PRIOR3, def: { show: false, agg: "zero", align: "right", originPct: 70, widthPx: 120, thickness: 2, verticalOffsetPx: 0, filterTop: 0, filterBottom: 0, posColor: "#FACC15", negColor: "#F43F5E", priors: true,  priorSize: 3, priorColors: PRIOR3C.slice() } },
+        s_charm: { label: "State Charm Profile",     source: "s_charm", aggregations: ["zero", "one"],         idx: 3, priorIdx: 4, priorLabels: PRIOR3, def: { show: false, agg: "zero", align: "right", originPct: 50, widthPx: 120, thickness: 2, verticalOffsetPx: 0, filterTop: 0, filterBottom: 0, posColor: "#34D399", negColor: "#FB7185", priors: true,  priorSize: 3, priorColors: PRIOR3C.slice() } },
     };
-    const STANDARD_PROFILE_IDS = ["vol", "oi", "s_gex", "s_gamma"];
+    const STANDARD_PROFILE_IDS = ["vol", "oi", "s_gex", "s_gamma", "s_delta", "s_vanna", "s_charm"];
+    // State Greek profiles have the 0DTE and 1DTE expiries only.
+    const STANDARD_GREEK_PROFILE_IDS = ["s_gamma", "s_delta", "s_vanna", "s_charm"];
     const HISTORY_MAJOR_BITS = { majorPosVol: 1, majorNegVol: 2, zeroGamma: 4 };
     const HISTORY_MAJOR_IDS = Object.keys(HISTORY_MAJOR_BITS);
     const FUTURES_PAIRS = [
@@ -345,7 +351,7 @@
                 chart.profiles.s_gex.show = false;
                 chart.profiles.s_gamma.show = false;
             }
-            for (const id of STANDARD_PROFILE_IDS) chart.profiles[id].agg = id === "s_gamma" ? "zero" : legacyAgg;
+            for (const id of STANDARD_PROFILE_IDS) chart.profiles[id].agg = STANDARD_GREEK_PROFILE_IDS.includes(id) ? "zero" : legacyAgg;
             chart.standardProfilesVersion = 1;
             delete chart.mode;
             delete chart.agg;

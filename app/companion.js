@@ -83,7 +83,12 @@ const STANDARD_PROFILE_AGGREGATIONS = new Map([
     ["oi", new Set(["zero", "one", "full"])],
     ["s_gex", new Set(["zero", "one", "full"])],
     ["s_gamma", new Set(["zero", "one"])],
+    ["s_delta", new Set(["zero", "one"])],
+    ["s_vanna", new Set(["zero", "one"])],
+    ["s_charm", new Set(["zero", "one"])],
 ]);
+// Standard profile id → the Greek name in the State routes and real-time groups.
+const STANDARD_GREEK_NAMES = new Map([["s_gamma", "gamma"], ["s_delta", "delta"], ["s_vanna", "vanna"], ["s_charm", "charm"]]);
 const STANDARD_MAJOR_SOURCE_IDS = new Set(STANDARD_PROFILE_AGGREGATIONS.keys());
 const LIGHTWEIGHT_MAJOR_SOURCE_IDS = new Set(["vol", "oi", "s_gex"]);
 const sessionConfigs = new Map();
@@ -588,7 +593,7 @@ function standardProfileRequest(symbol, profile) {
     if (profile.id === "s_gex") {
         return { route: `${symbol}/state/${category}`, kind: "gex" };
     }
-    return { route: `${symbol}/state/gamma_${profile.agg}`, kind: "greek" };
+    return { route: `${symbol}/state/${STANDARD_GREEK_NAMES.get(profile.id) || "gamma"}_${profile.agg}`, kind: "greek" };
 }
 
 /** Build a request for the latest Majors without profile data. */
@@ -885,7 +890,8 @@ function quantBaseGroupDescriptors(config, selections = quantBaseSourceSelection
         } else if (profile.id === "s_gex") {
             definition = { hub: "state_gex", group: `${config.symbol}_state_${category}`, kind: "gex" };
         } else {
-            definition = { hub: `state_greeks_${profile.agg}`, group: `${config.symbol}_state_gamma_${profile.agg}`, kind: "greek" };
+            const greek = STANDARD_GREEK_NAMES.get(profile.id) || "gamma";
+            definition = { hub: `state_greeks_${profile.agg}`, group: `${config.symbol}_state_${greek}_${profile.agg}`, kind: "greek" };
         }
         let existing = byGroup.get(definition.group);
         if (!existing) {
