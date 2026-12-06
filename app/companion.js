@@ -386,7 +386,7 @@ function updateQuantTickerSet(normalResponse, quantResponse) {
     if (!quantResponse) return;
     // Match the server's ticker registry: a symbol already present in the
     // normal universe stays REST-capable; only supplemental Quant symbols are
-    // marked PubSub-only.
+    // marked WebSocket-only.
     const normal = new Set([...(normalResponse?.stocks || []), ...(normalResponse?.indexes || [])]);
     const next = new Set([...(quantResponse.stocks || []), ...(quantResponse.indexes || [])].filter((ticker) => !normal.has(ticker)));
     const changed = next.size !== quantTickerSet.size || [...next].some((ticker) => !quantTickerSet.has(ticker));
@@ -830,7 +830,7 @@ async function sendMajorHistory(tab, message) {
     }
 }
 
-// ---- Quant-only Base + explicit-expiration realtime PubSub ------------------
+// ---- Quant-only Base + explicit-expiration realtime WebSocket ---------------
 function validExpirationDate(value) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
     const parsed = Date.parse(`${value}T00:00:00Z`);
