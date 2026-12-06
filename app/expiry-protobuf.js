@@ -12,8 +12,8 @@
 
 "use strict";
 
-// Minimal protobuf readers for the gexbot payloads carried inside Azure Web
-// PubSub's JSON reliable protocol. Keeping these decoders local avoids shipping
+// Minimal protobuf readers for the gexbot payloads carried inside the JSON
+// reliable WebSocket subprotocol. Keeping these decoders local avoids shipping
 // npm dependencies with the desktop companion.
 const { zstdDecompressSync } = require("node:zlib");
 
@@ -175,6 +175,14 @@ function decodeGreek(compressed) {
     };
 }
 
+/**
+ * Parse one frame of the realtime WebSocket connection.
+ * The companion calls it for each frame, then decodes `groupData.any` with decodeGex or decodeGreek.
+ * @param {string | Buffer | ArrayBuffer} rawData The JSON text of the frame.
+ * @returns {{ message: object, groupData: { group: string, sequenceId: number | null, any: object } | null }}
+ *   The parsed frame. `groupData` is null for a frame that is not a group message.
+ * @throws {Error} When a group message is not base64 protobuf data, or when the frame is not JSON.
+ */
 function parseWebPubSubMessage(rawData) {
     const raw = typeof rawData === "string" ? rawData : Buffer.from(rawData).toString("utf8");
     const message = JSON.parse(raw);
@@ -182,7 +190,7 @@ function parseWebPubSubMessage(rawData) {
         return { message, groupData: null };
     }
     if (message.dataType !== "protobuf" || typeof message.data !== "string") {
-        throw new Error(`unsupported Web PubSub data type ${message.dataType}`);
+        throw new Error(`unsupported WebSocket data type ${message.dataType}`);
     }
     return {
         message,
