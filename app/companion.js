@@ -1043,8 +1043,8 @@ async function rebuildExpirySockets(force = false) {
     const requiredHubs = [...new Set([...descriptors.values()].map((descriptor) => descriptor.hub))];
     const canPatch = expirySockets.sockets.size > 0 && requiredHubs.every((hub) => expirySockets.sockets.has(hub));
 
-    // Once the required hub connections exist, PATCH is a complete group
-    // replacement and avoids tearing down sockets whenever a checkbox changes.
+    // Once the required hub connections exist, PATCH replaces all groups at
+    // once and does not close sockets when a checkbox changes.
     if (!force && canPatch) {
         const controller = new AbortController();
         expirySockets.abortController = controller;
