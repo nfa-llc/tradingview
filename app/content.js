@@ -1352,9 +1352,9 @@
         const exact = expiryAnchorsByChart[map.idx]?.[date];
         if (Number.isFinite(exact)) return exact;
         if (!Number.isFinite(map.timeFrom) || !Number.isFinite(map.timeTo) || map.timeFrom === map.timeTo) return null;
-        // Noon UTC places the origin within the expiration's trading date while
-        // remaining timezone-independent. Coordinates outside the visible range
-        // are naturally clipped until the user pans to that date.
+        // Noon UTC places the origin within the expiration's trading date and does
+        // not depend on a time zone. Coordinates outside the visible range stay
+        // clipped until the user pans to that date.
         const timestamp = Date.parse(`${date}T12:00:00Z`) / 1000;
         if (!Number.isFinite(timestamp)) return null;
         return map.paneLeft + ((timestamp - map.timeFrom) / (map.timeTo - map.timeFrom)) * map.paneW;
@@ -1396,10 +1396,10 @@
         }
     }
 
-    // Largest-bars filter: keep only the N largest positive and the N largest negative bars of the
-    // whole profile (not only the visible part). 0 keeps every bar of that side. Returns null when
-    // no filter is set. The result is cached per data snapshot, since the strikes array is replaced
-    // by every update.
+    // The largest-bars filter ranks bars across the whole profile and keeps the N largest positive
+    // bars and the N largest negative bars. 0 keeps every bar of that side. The function returns
+    // null when no filter is set. Every update replaces the strikes array, so the function caches
+    // the result per data snapshot.
     const filterCache = new WeakMap();
     function largestBarsFilter(strikes, idx, topN, bottomN) {
         const top = Math.max(0, Math.floor(Number(topN)) || 0);
